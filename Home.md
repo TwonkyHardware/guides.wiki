@@ -2,7 +2,7 @@ Welcome to the guides wiki!
 
 The following guides are intended to help newer Python programmers get acclimated to Python development.  They explain many of the sources of confusion that new Python coders encounter and provide a practical introduction to many of the productivity and organizational tools Python developers use on a day-to-day basis.  
 
-These guides **do not* cover the Python language itself.  If you're looking to learn how to program in Python, there are already a tremendous number of resources available.  A quick web search should turn up plenty, but here are a few to get you started:
+These guides **do not** cover the Python language itself.  If you're looking to learn how to program in Python, there are already a tremendous number of resources available.  A quick web search should turn up plenty, but here are a few to get you started:
 
 Online resources:
 
