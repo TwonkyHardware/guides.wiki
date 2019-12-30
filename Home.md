@@ -12,9 +12,9 @@ Online resources:
 
 Books:
 
-* https://www.amazon.com/Learning-Python-5th-Mark-Lutz/dp/1449355730/ref=sr_1_2
+* [Learning Python, 5th Ed.](https://www.amazon.com/Learning-Python-5th-Mark-Lutz/dp/1449355730/ref=sr_1_2) by Mark Lutz
 
-* https://www.amazon.com/Python-Crash-Course-2nd-Edition/dp/1593279280/ref=sr_1_1
+* [Python Crash Course, 2nd Ed.](https://www.amazon.com/Python-Crash-Course-2nd-Edition/dp/1593279280/ref=sr_1_1) by Eric Matthes
 
 
 
