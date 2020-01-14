@@ -10,6 +10,10 @@ Online resources:
 
 * [Non-Programmer's Tutorial for Python 3](https://en.wikibooks.org/wiki/Non-Programmer%27s_Tutorial_for_Python_3)
 
+* Jigsaw Labs' [free tutorial courses](https://www.jigsawlabs.io/free) with emphasis on data science
+
+* MIT's edX [Introduction to Computer Science and Programming Using Python](https://www.edx.org/course/introduction-to-computer-science-and-programming-7).  This is an online course with fixed dates; check for the next start date (most recently Jan 22, 2020).  
+
 Books:
 
 * [Learning Python, 5th Ed.](https://www.amazon.com/Learning-Python-5th-Mark-Lutz/dp/1449355730/ref=sr_1_2) by Mark Lutz
@@ -17,6 +21,10 @@ Books:
 * [Python Crash Course, 2nd Ed.](https://www.amazon.com/Python-Crash-Course-2nd-Edition/dp/1593279280/ref=sr_1_1) by Eric Matthes
 
 
+
+# Further Resources
+
+* Agira's [Beginner's Guide to Web Scraping Using Python](https://www.agiratech.com/web-scraping-using-python/)
 
 # References
 https://www.fullstackpython.com/
