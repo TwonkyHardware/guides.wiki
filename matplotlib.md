@@ -3,7 +3,7 @@
 `matplotlib` is a powerful but often non-intuitive Python library for creating charts and graphs.
 
 ## The two matplotlibs
-The creators of `matplotlib` designed it to have two different modes of use, which we'll call 'pyplot' and 'object-oriented'.  This division is one of the first difficulties most people have in understanding `matplotlib`, since it's often unclear which mode that support forums and educational blogs are referring to when giving examples or offering advice.  Even the `matplotlib` documentation doesn't clearly distinguish them -- you'll notice I used the phrase "which we'll call" when I first cited them, which is necessary because the official docs don't even provide a standard semantics for the modes.  This is one of many severe weaknesses in the `matplotlib` documentation that we'll encounter.  We should probably start a list.
+The creators of `matplotlib` designed it to have two different modes of use, which we'll call 'pyplot' and 'object-oriented'.  This division is one of the first difficulties most people have in understanding `matplotlib`, since it's often unclear which mode that support forums and educational blogs are referring to when giving examples or offering advice.  Even the `matplotlib` documentation doesn't clearly distinguish them, and in fact the most typical usage of `matplotlib` -- including that of examples given in the official documentation -- inartfully and unnecessarily combines them in perhaps the most confusing possible manner.  This is one of many severe weaknesses in the `matplotlib` documentation that we'll encounter.  We should probably start a list.
 
 We discuss the two modes below.  We'll only touch on 'pyplot' briefly, because the 'object-oriented' mode is generally superior.
 
@@ -78,7 +78,7 @@ plot1 = matplotlib.axes.Axes(fig1, [1,1,1,1])
 
 Only no one does this.  I can't even find an example in the official documentation of how to define these objects in the manner shown above; I had to figure out the required arguments to `Axes()` by guessing.  The documentation says only that the 2nd argument is in "Figure coordinates".  No example of what "Figure coordinates" means is given, which is especially unfortunate because they make no goddamned sense.  The only clue the `matplotlib` creators will give us is that these are the "[left, bottom, width, height]" coordinates of the `Axes`, given as fractions of the `Figure` width and height.
 
-Thus far, we've learned that using the 'object-oriented' mode of `matplotlib` is nearly impossible from the get-go, because the creators share with us the secret of how to define the objects that we're orienting around.  So how do we use the 'object-oriented' mode of `matplotlib`?  We use the `pyplot` mode.
+Thus far, we've learned that using the 'object-oriented' mode of `matplotlib` is nearly impossible from the get-go, because the creators have declined to share with us the secret of how to define the objects that we're orienting around.  So how do we use the 'object-oriented' mode of `matplotlib`?  We use the `pyplot` mode.
 
 I wish I were joking, but I'm not.
 
