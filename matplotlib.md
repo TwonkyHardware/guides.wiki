@@ -53,12 +53,12 @@ Secretly, `matplotlib` is keeping a hidden object that represents the plot.  Eve
 
 This interface is similar to what MATLAB does when creating plots.  When using that program, it's implicitly understood that all plotting directives apply to a single plot up until that plot is completed.  In fact, this is entirely the point of the `pyplot` mode of `matplotlib`: the creators wanted explicitly to emulate the behavior of MATLAB.  Why they had such a raging boner for this workflow that they had to throw nearly every aspect of the intuitive nature of Python out the window and create a Frankenstein's monstrosity of two completely different language paradigms grafted into a single library is beyond me.
 
-To sum up, you should use the `pyplot` mode of `matplotlib` if and only if:
+To sum up, you should use the 'pyplot' mode of `matplotlib` if and only if:
 
 1. You need a super-fast way to plot some basic data, typically as a quick self-check to make sure it looks the way you expect, or
 2. You really, really like MATLAB in particular and are unwilling to learn a better method for creating plots.
 
-If you do wish to use `pyplot` mode, [these docs](https://matplotlib.org/api/pyplot_summary.html) provide a comprehensive list of `matplotlib.pyplot` functions you can use.
+If you do wish to use 'pyplot' mode, [these docs](https://matplotlib.org/api/pyplot_summary.html) provide a comprehensive list of `matplotlib.pyplot` functions you can use.
 
 ## object-oriented
 
@@ -78,22 +78,26 @@ plot1 = matplotlib.axes.Axes(fig1, [1,1,1,1])
 
 Only no one does this.  I can't even find an example in the official documentation of how to define these objects in the manner shown above; I had to figure out the required arguments to `Axes()` by guessing.  The documentation says only that the 2nd argument is in "Figure coordinates".  No example of what "Figure coordinates" means is given, which is especially unfortunate because they make no goddamned sense.  The only clue the `matplotlib` creators will give us is that these are the "[left, bottom, width, height]" coordinates of the `Axes`, given as fractions of the `Figure` width and height.
 
-Thus far, we've learned that using the 'object-oriented' mode of `matplotlib` is nearly impossible from the get-go, because the creators have declined to share with us the secret of how to define the objects that we're orienting around.  So how do we use the 'object-oriented' mode of `matplotlib`?  We use the `pyplot` mode.
+Thus far, we've learned that using the 'object-oriented' mode of `matplotlib` is nearly impossible from the get-go, because the creators have declined to share with us the secret of how to define the objects that we're orienting around.  So how do we use the 'object-oriented' mode of `matplotlib`?  We use the 'pyplot' mode.
 
 I wish I were joking, but I'm not.
 
-Specifically, the `pyplot` function `matplotlib.pyplot.subplot()` function returns both a `Figure` and an `Axes` object simultaneously, so this function is most commonly used to instantiate a new plot:
+Specifically, the `pyplot` function `matplotlib.pyplot.subplots()` function returns both a `Figure` and an `Axes` object simultaneously, so this function is most commonly used to instantiate a new plot:
 ```
 import matplotlib.pyplot as plt
 
 fig, ax = plt.subplots()
 ```
-Here, `fig` is a `Figure` object, and `ax` is an `Axes` object.  We can now use their class methods to define just how we want our plot to look.
+In this example, `fig` is a `Figure` object, and `ax` is an `Axes` object.  We can now use their class methods to define just how we want our plot to look.
 
-An alternative method for defining `Figure` and `Axes` objects that you'll see sometimes also starts with `pyplot`:
+(`matplotlib.pyplot.subplots()` is not to be confused with `matplotlib.pyplot.subplot()`, even though it's going to be anyway; the `subplot()` function returns only an `Axes` object.  And neither of these should be confused with the `Figure.subplots()` or `Figure.add_subplot()` functions, nor those two with each other.  It's perfectly understandishable).
+
+An alternative 'object-oriented' method for defining `Figure` and `Axes` objects that you'll see sometimes also starts with `pyplot`:
 ``` 
 import matplotlib.pyplot as plt
 
 fig = plt.figure()
 ax = fig.add_axes([1,1,1,1])
 ```
+
+### Using the object-oriented mode: some examples
