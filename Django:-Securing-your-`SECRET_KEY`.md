@@ -20,7 +20,7 @@ The docs give you a couple of hints for how to do this, but they leave a more co
 ## Where to hide your key: 'config file' vs. 'environment variable'
 The first question to answer is, "Where should I hide `SECRET_KEY`?  A functioning Django app needs the parameters in `settings.py`, so you can't not commit the file forever.  This means you'll need to remove the value of `SECRET_KEY` to somewhere else, but where?
 
-The problem of keeping things like passwords and cryptographic keys out of a public repo is a common one, and the typical solution is to move such parameters to a dedicated configuration file that is not committed to the repo.  Then, when the program is deployed from its repo to a production server, the deploying developer must make sure that this config file is placed in the expected location on the server via a different mechanism so that the rest of the program can read its parameters.
+The problem of keeping things like passwords and cryptographic keys out of a public repo is a common one, and the typical solution is to move such parameters to a dedicated configuration file that is not committed to the repo.  Then, when the program is deployed from its repo to a production server, the deploying developer must make sure that this config file is placed in the expected location on the server via a different mechanism so that the rest of the program can access its contents.
 
 For the specific case of Django's `SECRET_KEY`, however, you'll find from various blog posts and Stack Overflow questions like [this one](https://stackoverflow.com/questions/15209978/where-to-store-secret-keys-django) that a popular alternative to the "config file" approach is to set `SECRET_KEY` as a shell environment variable on your production server.  At first glance, you might have a couple of objections to this notion, namely:
 
@@ -36,16 +36,63 @@ On the first, it's true that environment variables are typically accessible to a
 In practice, this isn't a huge worry.  It's fairly hard for an average attacker to gain enough access to a system to run their own processes, and if they do, the entire system should be considered compromised and scrapped; the fact that you stored your `SECRET_KEY` in a permissions-protected config file wouldn't change that.  So, even though the "config file" approach is safe*est* (assuming you assign it least-access permissions), the "environment variable" approach is acceptably safe.
 
 ### Environment variables: persistence
-On the second, it's true that environment variables are, in general, transient, and you wouldn't expect them to carry over from one shell to the next without some level of hassle on your part.  There are a few ways to make environment variables more persistent, however.  The standard UNIX solution to this problem is to place environment variables in a shell profile file, like `~/.bashrc` or `~/.bash_profile` that you may have seen in other contexts.  These files are read in by the shell process (in this case Bash) at startup, making their contents available in all shell sessions at all times.  For the specific case of setting Django's `SECRET_KEY` as a persistent environment variable, you'll see this approach suggested as well as similar strategy of placing of reading it into the environment from a dedicated file, often called `.env`, as in this Stack Overflow [answer](https://stackoverflow.com/a/61437799/7886407) which uses the Python package `dotenv` to manage `SECRET_KEY` as an environment variable.  These solutions, however, are just the "config file" approach with extra steps!  If we're weighing the two approaches, setting an environment variable via an external file doesn't offer much as a solution over a regular config file.
+On the second, it's true that environment variables are, in general, transient, and you wouldn't expect them to carry over from one shell to the next without some level of hassle on your part.  There are a few ways to make environment variables more persistent, however.  The standard UNIX solution to this problem is to place environment variables in a shell profile file, like `~/.bashrc` or `~/.bash_profile` that you may have seen in other contexts.  These files are read in by the shell process (in this case Bash) at startup, making their contents available in all shell sessions at all times.
 
-One more thing to consider, though, is that methods of setting environment variables and how persistent they are over the lifecycle of your application is highly dependent on your hosting provider.
+For the specific case of setting Django's `SECRET_KEY` as a persistent environment variable, you'll see this approach suggested as well as similar strategy of reading it into the environment from a dedicated file, often called `.env`, as in this Stack Overflow [answer](https://stackoverflow.com/a/61437799/7886407) which uses the Python package `dotenv` to manage `SECRET_KEY` as an environment variable.  These solutions, however, are just the "config file" approach with extra steps!  If we're weighing the two approaches, setting an environment variable via an external file doesn't offer much as a solution over a regular config file.
+
+A bigger consideration than this, though, is that the treatment of environment variables in your production platform can vary greatly from one hosting provider to another.  Heroku, for example, a popular hosting provider for Django webapps, allows you to set environment variables as what they call ["config vars"](https://devcenter.heroku.com/articles/config-vars) which they keep constant across shell sessions so that you only have to set `SECRET_KEY` (for example) when you first deploy your app.  Heroku, in fact, requires you to use this approach over the "config file" approach, since your app must fully deploy from Git -- the platform doesn't give you a means to upload a config file separately from your repo.
+
+What we can conclude from these various points is this:
+* We should somewhat prefer the "config file" approach because of its slightly better security and guaranteed persistence, but
+* The "environment variable" approach is also acceptable, and we might even have to use it on some hosting providers.
+
+The most flexible strategy, then, is to be prepared for either.  If we can, we'll store `SECRET_KEY` in an external config file; if we can't do that, we'll set it as an environment variable.
+
+## Implementation
+
+Find the section of your `PROJECT/PROJECT/settings.py` file that contains the `SECRET_KEY` parameter, it should look something like this:
+```
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = 'b&1&vp@%8o0l&l7p$2z4^q0u$hcaw07*!sa2%6d%lvwsw4bcnj'
+```
+
+Add the following code to 1) check for an external file containing `SECRET_KEY` or, failing that, 2) look for `SECRET_KEY` as an environment variable:
+```
+keyfile = './PROJECT/sec_key.txt'
+if os.path.isfile(keyfile):
+    with open(keyfile) as f:
+        SECRET_KEY = f.read().strip()
+elif "SEC_KEY" in os.environ:
+    SECRET_KEY = os.environ("SEC_KEY")
+else:
+    raise Exception("Secret key not found")
+```
+There's a few things to note here.
+* I've chosen to call my config file `sec_key.txt` and my environment variable (or Heroku config var) `SEC_KEY`, but you can call yours whatever you want.
+* Even though this code is in `PROJECT/PROJECT/settings.py`, **the location of the config file `sec_key.txt` should be given with respect to `PROJECT/manage.py`**, since that's the file that imports and executes `settings.py` at runtime.
+* `settings.py` already imports the `os` package, so `os.path.isfile()` and `os.environ()` are available to us with no additional work.
+* I should probably make the Exception in the final `else` clause more specific, but I haven't gotten around to that yet.
+
+Speaking of the final `else` clause:  Many examples of reading `SECRET_KEY` from an external source will have an explicit secret key value there to use as a default, as in
+```
+if os.path.isfile(keyfile):
+    with open(keyfile) as f:
+        SECRET_KEY = f.read().strip()
+elif "SEC_KEY" in os.environ:
+    SECRET_KEY = os.environ("SEC_KEY")
+else:
+    # Not recommended:
+    SECRET_KEY = 'b&1&vp@%8o0l&l7p$2z4^q0u$hcaw07*!sa2%6d%lvwsw4bcnj'
+```
+The thinking here is that in the production environment, either the config file or environment variable will be found, so if the `else` clause is reached it's safe to assume we're in a development environment and can use a development-only `SECRET_KEY`.  Presumably the config file or environment variable `SECRET_KEY` would be set to something different, so having this "development default" included in `settings.py` is safe to commit to your repo.
+
+**I recommend against this**.  Here's why.  In the above case, the default to the development key is silent, so that if you have your config file in the wrong place and/or have set your environment variable incorrectly, then your application will end up using the default key -- that is, the one committed to your repo -- without you realizing it.  It's better to break with an exception in that event, so that you can fix the error and be certain that Django is using a key that isn't publicly accessible.
+
+With the above code in place, all that remains is to create the `sec_key.txt` file and copy the value of `SECRET_KEY` into it.  Just copy the **value**; that is, from `settings.py`,
+```
+SECRET_KEY = '{Just copy this part, excluding the single quotes}'
+```
+Remove the `SECRET_KEY` line entirely before the first time you commit `settings.py` to your repo, and add `sec_key.txt` to your `.gitignore` file.  Don't worry about deleting `SECRET_KEY` from `settings.py`; if you screw something up and lose it, you can always generate a new one (see below).
 
 
-
-
-
-
-
-
-
-
+## So you did it anyway
