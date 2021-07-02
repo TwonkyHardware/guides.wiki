@@ -69,7 +69,8 @@ else:
 ```
 There's a few things to note here.
 * I've chosen to call my config file `sec_key.txt` and my environment variable (or Heroku config var) `SEC_KEY`, but you can call yours whatever you want.
-* Even though this code is in `PROJECT/PROJECT/settings.py`, **the location of the config file `sec_key.txt` should be given with respect to `PROJECT/manage.py`**, since that's the file that imports and executes `settings.py` at runtime.
+* Even though this code is in `PROJECT/PROJECT/settings.py`, **the location of the config file should be given with respect to `PROJECT/manage.py`**, since that's the file that imports and executes `settings.py` at runtime.
+* Obviously, replace `PROJECT/` and `PROJECT/PROJECT/` with whatever is appropriate for your Django directory names.
 * `settings.py` already imports the `os` package, so `os.path.isfile()` and `os.environ()` are available to us with no additional work.
 * I should probably make the Exception in the final `else` clause more specific, but I haven't gotten around to that yet.
 
@@ -84,7 +85,7 @@ else:
     # Not recommended:
     SECRET_KEY = 'b&1&vp@%8o0l&l7p$2z4^q0u$hcaw07*!sa2%6d%lvwsw4bcnj'
 ```
-The thinking here is that in the production environment, either the config file or environment variable will be found, so if the `else` clause is reached it's safe to assume we're in a development environment and can use a development-only `SECRET_KEY`.  Presumably the config file or environment variable `SECRET_KEY` would be set to something different, so having this "development default" included in `settings.py` is safe to commit to your repo.
+The thinking here is that in the production environment, either the config file or environment variable will be found, so if the `else` clause is reached it's safe to assume we're in a development environment and can use a development-only `SECRET_KEY`.  Presumably the config file or environment variable `SECRET_KEY` would be set to something different in production, so having this "development default" included in `settings.py` is safe to commit to your repo.
 
 **I recommend against this**.  Here's why.  In the above case, the default to the development key is silent, so that if you have your config file in the wrong place and/or have set your environment variable incorrectly, then your application will end up using the default key -- that is, the one committed to your repo -- without you realizing it.  It's better to break with an exception in that event, so that you can fix the error and be certain that Django is using a key that isn't publicly accessible.
 
