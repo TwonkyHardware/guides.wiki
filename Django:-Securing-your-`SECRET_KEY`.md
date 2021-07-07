@@ -15,7 +15,7 @@ This gives us a rule to remember for starting a Django project:
 
 **Remove your `SECRET_KEY` before you first commit `settings.py` to your version control system.**
 
-The docs give you a couple of hints for how to do this, but they leave a more complete explanation for the new user to blogs and wikis like this.
+The docs give you a couple of hints for how to do this, but they leave a more complete explanation for the new user to blogs and wikis like this.  And if you didn't do this, don't panic.  It's not a huge deal, see "So you did it anyway" below.
 
 ## Where to hide your key: 'config file' vs. 'environment variable'
 The first question to answer is, "Where should I hide `SECRET_KEY`?  A functioning Django app needs access to the various parameters in `settings.py`, so you can't not commit the file forever.  This means you'll need to remove the value of `SECRET_KEY` to somewhere else, but where?
