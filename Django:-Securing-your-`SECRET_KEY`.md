@@ -9,7 +9,7 @@ As the Django Docs reminds you in a couple of places,
 )
 * [Topics: HTTP Sessions](https://docs.djangoproject.com/en/3.1/topics/http/sessions/#using-cookie-based-sessions)
 
-it's important to keep the value of this parameter a secret.  That means you shouldn't commit it to your code's version control repository!  If you do, and you place your Django code in a publicly-available repo like GitHub or GitLab, an attacker can find your `SECRET_KEY` there and use it against you.  This is true even if you remove the `SECRET_KEY` before moving your project to GitHub -- since in almost all cases you'll push your Git history into the repository along with the current code, an attacker can review the commit history of `settings.py` to find it.
+it's important to keep the value of this parameter a secret.  That means you shouldn't commit it to your version control system with the rest of your code!  If you do, and you make your source code publicly-available as in a GitHub or GitLab repo, an attacker can find your `SECRET_KEY` there and use it to compromise your site.  This is true even if you remove the `SECRET_KEY` before moving your project to GitHub -- since in almost all cases you'll push your Git history into the repository along with the current code, an attacker can review the commit history of `settings.py` to find it.
 
 This gives us a rule to remember for starting a Django project:
 
@@ -18,9 +18,9 @@ This gives us a rule to remember for starting a Django project:
 The docs give you a couple of hints for how to do this, but they leave a more complete explanation for the new user to blogs and wikis like this.
 
 ## Where to hide your key: 'config file' vs. 'environment variable'
-The first question to answer is, "Where should I hide `SECRET_KEY`?  A functioning Django app needs the parameters in `settings.py`, so you can't not commit the file forever.  This means you'll need to remove the value of `SECRET_KEY` to somewhere else, but where?
+The first question to answer is, "Where should I hide `SECRET_KEY`?  A functioning Django app needs access to the various parameters in `settings.py`, so you can't not commit the file forever.  This means you'll need to remove the value of `SECRET_KEY` to somewhere else, but where?
 
-The problem of keeping things like passwords and cryptographic keys out of a public repo is a common one, and the typical solution is to move such parameters to a dedicated configuration file that is not committed to the repo.  Then, when the program is deployed from its repo to a production server, the deploying developer must make sure that this config file is placed in the expected location on the server via a different mechanism so that the rest of the program can access its contents.
+The problem of keeping things like passwords and cryptographic keys out of a public repo is a common one, and the typical solution is to move such parameters to a dedicated configuration file that is not committed to the repo.  Then, when the program is deployed to a production server, the deploying developer must separately make sure that this config file is placed in the expected location on the server so that the rest of the program can access its contents.
 
 For the specific case of Django's `SECRET_KEY`, however, you'll find from various blog posts and Stack Overflow questions like [this one](https://stackoverflow.com/questions/15209978/where-to-store-secret-keys-django) that a popular alternative to the "config file" approach is to set `SECRET_KEY` as a shell environment variable on your production server.  At first glance, you might have a couple of objections to this notion, namely:
 
@@ -42,6 +42,7 @@ For the specific case of setting Django's `SECRET_KEY` as a persistent environme
 
 A bigger consideration than this, though, is that the treatment of environment variables in your production platform can vary greatly from one hosting provider to another.  Heroku, for example, a popular hosting provider for Django webapps, allows you to set environment variables as what they call ["config vars"](https://devcenter.heroku.com/articles/config-vars) which they keep constant across shell sessions so that you only have to set `SECRET_KEY` (for example) when you first deploy your app.  Heroku, in fact, requires you to use this approach over the "config file" approach, since your app must fully deploy from Git -- the platform doesn't give you a means to upload a config file separately from your repo.
 
+### tl;dr: Allow for both
 What we can conclude from these various points is this:
 * We should somewhat prefer the "config file" approach because of its slightly better security and guaranteed persistence, but
 * The "environment variable" approach is also acceptable, and we might even have to use it on some hosting providers.
@@ -89,11 +90,39 @@ The thinking here is that in the production environment, either the config file 
 
 **I recommend against this**.  Here's why.  In the above case, the default to the development key is silent, so that if you have your config file in the wrong place and/or have set your environment variable incorrectly, then your application will end up using the default key -- that is, the one committed to your repo -- without you realizing it.  It's better to break with an exception in that event, so that you can fix the error and be certain that Django is using a key that isn't publicly accessible.
 
-With the above code in place, all that remains is to create the `sec_key.txt` file and copy the value of `SECRET_KEY` into it.  Just copy the **value**; that is, from `settings.py`,
+With the above code in place, all that remains is to create the `sec_key.txt` file and copy the value of `SECRET_KEY` into it.  Just copy the **value itself**; that is, from `settings.py`,
 ```
 SECRET_KEY = '{Just copy this part, excluding the single quotes}'
 ```
-Remove the `SECRET_KEY` line entirely before the first time you commit `settings.py` to your repo, and add `sec_key.txt` to your `.gitignore` file.  Don't worry about deleting `SECRET_KEY` from `settings.py`; if you screw something up and lose it, you can always generate a new one (see below).
+so that the contents of the file `sec_key.txt` are, for example,
+```
+b&1&vp@%8o0l&l7p$2z4^q0u$hcaw07*!sa2%6d%lvwsw4bcnj
+```
 
+Now add `sec_key.txt` to your `.gitignore` file, and delete the `SECRET_KEY` line entirely from `settings.py` before the first time you commit `settings.py` to your repo.  Don't worry, it's safe to delete; if you screw something up and lose it, you can always generate a new one (see below).
+
+Even if you know your production system will use the "environment variable" approach (say, if you plan to use Heroku), it's still good to have `SECRET_KEY` contained in a separate config file, since when you set your environment variable, you'll need to copy and paste it from somewhere.  That "somewhere" is now `sec_key.txt` (or whatever you named it), which is safely kept out of your repo by `.gitignore`.
 
 ## So you did it anyway
+Most developers will make the first commit of their source code early in the development process, especially when using a system like Django that automatically generates a substantial set of code for you that you'll want to track from the beginning.  Given that the Django docs don't exactly go out of their way to warn you about including `SECRET_KEY` in your first commit before it's too late, there's an excellent chance you've already committed it with `settings.py` before you discover that you weren't supposed to do that.
+
+Don't worry!  This is an easily fixable mistake.  When following the above guide for moving `SECRET_KEY` into a config file or an environment variable, all you'll need to do is generate a new `SECRET_KEY` instead of copying the original one that was created with `settings.py`.
+
+### Generating a new `SECRET_KEY`
+In principle, `SECRET_KEY` can be set to anything.  It's a standalone value, meaning it doesn't need to be matched to anything else in your Django project, and you can change it at will.
+
+Nevertheless, for cryptographic security, it's best to have a `SECRET_KEY` that's difficult to guess, and the best way to acheive that is to use the same key generation function that Django does, and that function is `django.core.management.utils.get_random_secret_key()`.
+
+You can use this function from the Python interpreter, as shown:
+```
+$ python3
+Python 3.6.9 (default, Nov  7 2019, 10:44:02) 
+[GCC 8.3.0] on linux
+Type "help", "copyright", "credits" or "license" for more information.
+>>> from django.core.management.utils import get_random_secret_key
+>>> print(get_random_secret_key())
+{new secret key output}
+```
+to print out a new key you can copy & paste into your config file (this example is from a Ubuntu 18.04 system; it's possible that on your system the Python 3 shell interpreter is `python` instead of `python3`.  Adjust as needed).
+
+Depending on how you have your Python environments set up, it's possible that the system-wide Python shell interpreter doesn't know where to find the Django-specific package `django.core.management.utils`.  If that's the case for your system, you may instead need to use Django's own built-in Python shell, invoked with `$ python3 manage.py shell` or something similar (again, `python3` / `python` depending on what your system uses, and `manage.py` is given with respect to your current working directory).  Be aware the Django shell won't open if you don't have a valid `SECRET_KEY` set, so if you need to generate a new `SECRET_KEY` using this method, get the new one **before** deleting the old one!  (And if you already deleted the old one, use any string at all for `SECRET_KEY` just long enough to start the Django shell and get a new, cryptographically secure one.)
